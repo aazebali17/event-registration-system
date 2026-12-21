@@ -52,7 +52,7 @@ full, the claim is rolled back. Duplicates are therefore rejected without ever h
 Requirements: JDK 17+ and Maven 3.9+.
 
 ```
-mvn clean verify          # compile, run all 48 tests, coverage reports, package the JAR
+mvn clean verify          # compile, run all 56 tests, coverage reports, package the JAR
 mvn test -pl session-management          # one module
 mvn test -pl participant-registration -am  # one module plus the modules it depends on
 ```
@@ -68,7 +68,7 @@ request and the final seat allocation, and writes all records to `registrations.
 
 ## Testing
 
-- **JUnit 5**: 48 tests covering valid registrations, duplicate registrations, capacity limits,
+- **JUnit 5**: 56 tests covering valid registrations, duplicate registrations, capacity limits,
   concurrency (up to 1000 simultaneous threads), async processing and the producer-consumer pipeline.
 - **TDD**: the session capacity feature was built red → green → refactor. See the commit history on
   `feature/session-management`.
@@ -83,7 +83,8 @@ Full results: [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md).
 1. **Build & test** on Java 17 and 21: `mvn clean verify`, a JUnit summary, running the demo, and uploading the
    test reports, the JAR and the coverage report as artifacts.
 2. **SonarCloud** (SonarQube as a service) static analysis with coverage, on pull requests and `main`.
-   This needs a `SONAR_TOKEN` repository secret.
+   This needs a `SONAR_TOKEN` repository secret. SonarCloud found one issue (`java:S8786`, regex
+   backtracking in email validation), which was fixed on `feature/code-quality`.
 
 ## Git workflow
 
@@ -98,5 +99,5 @@ with passing CI checks). Commits follow the *Conventional Commits* style (`feat:
 | `feature/participant-registration` | Registration service, thread pool, CompletableFuture, producer-consumer |
 | `feature/concurrent-demo` | Runnable demo and executable JAR |
 | `feature/ci-pipeline` | GitHub Actions workflow (PR #1) |
-| `feature/code-quality` | JaCoCo coverage and SonarCloud analysis |
-| `docs/final-report` | README and test results |
+| `feature/code-quality` | JaCoCo coverage, SonarCloud analysis, fix for the Sonar finding (PR #2) |
+| `docs/final-report` | README and test results (PR #3) |
