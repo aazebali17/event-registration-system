@@ -83,8 +83,9 @@ Full results: [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md).
 1. **Build & test** on Java 17 and 21: `mvn clean verify`, a JUnit summary, running the demo, and uploading the
    test reports, the JAR and the coverage report as artifacts.
 2. **SonarCloud** (SonarQube as a service) static analysis with coverage, on pull requests and `main`.
-   This needs a `SONAR_TOKEN` repository secret. SonarCloud found one issue (`java:S8786`, regex
-   backtracking in email validation), which was fixed on `feature/code-quality`.
+   This needs a `SONAR_TOKEN` repository secret. SonarCloud flagged the email-validation regex twice
+   (`java:S8786` backtracking, then `java:S5998` stack overflow in the first fix). Both were fixed on
+   `feature/code-quality`, and the Quality Gate now passes with 0 issues.
 
 ## Git workflow
 
