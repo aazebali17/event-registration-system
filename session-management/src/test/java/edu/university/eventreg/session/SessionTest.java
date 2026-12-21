@@ -5,11 +5,13 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * TDD feature: a session must never accept more participants than its capacity.
- * These tests were written BEFORE the implementation (RED phase).
+ * The first four tests were written BEFORE the implementation (RED phase);
+ * the rest were added while refactoring.
  */
 class SessionTest {
 
@@ -52,5 +54,28 @@ class SessionTest {
 
         assertEquals(1, session.getAvailableSeats());
         assertTrue(session.tryReserveSeat());
+    }
+
+    @Test
+    @DisplayName("Releasing when nothing is reserved does not create extra seats")
+    void releasingWithoutReservationDoesNotExceedCapacity() {
+        Session session = new Session("S1", "Cloud Computing", 2);
+
+        session.releaseSeat();
+
+        assertEquals(2, session.getAvailableSeats());
+    }
+
+    @Test
+    @DisplayName("A session must have a positive capacity")
+    void rejectsNonPositiveCapacity() {
+        assertThrows(IllegalArgumentException.class, () -> new Session("S1", "Cloud Computing", 0));
+    }
+
+    @Test
+    @DisplayName("A session must have an id and title")
+    void rejectsBlankIdOrTitle() {
+        assertThrows(IllegalArgumentException.class, () -> new Session(" ", "Cloud Computing", 5));
+        assertThrows(NullPointerException.class, () -> new Session("S1", null, 5));
     }
 }
