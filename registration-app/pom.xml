@@ -19,10 +19,34 @@
             <groupId>edu.university.eventreg</groupId>
             <artifactId>participant-registration</artifactId>
         </dependency>
+        <!-- used directly by the demo (sessions, repository, CSV report) -->
+        <dependency>
+            <groupId>edu.university.eventreg</groupId>
+            <artifactId>session-management</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>edu.university.eventreg</groupId>
+            <artifactId>registration-records</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
         <plugins>
+            <!-- One combined coverage report for every module:
+                 registration-app/target/site/jacoco-aggregate/index.html -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>report-aggregate</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report-aggregate</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- Packages this app and all its modules into one runnable JAR:
                  target/event-registration-demo.jar -->
             <plugin>

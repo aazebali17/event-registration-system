@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   build:
@@ -62,3 +63,47 @@ jobs:
         with:
           name: event-registration-demo
           path: registration-app/target/event-registration-demo.jar
+
+      - name: Upload coverage report
+        if: matrix.java == '17'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: registration-app/target/site/jacoco-aggregate/
+
+  # Static code analysis with SonarCloud (SonarQube as a service).
+  # Runs for pull requests and for main, so every change is checked before and after merging.
+  sonarcloud:
+    name: SonarCloud code quality
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # lets SonarCloud comment on pull requests
+    steps:
+      - name: Check out code (full history, for accurate blame and new-code detection)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Cache SonarCloud packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+
+      - name: Build, test, measure coverage and analyse
+        if: env.SONAR_TOKEN != ''
+        run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+
+      - name: SonarCloud token missing
+        if: env.SONAR_TOKEN == ''
+        run: echo "::warning::SONAR_TOKEN secret is not set - SonarCloud analysis skipped."
