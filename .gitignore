@@ -1,6 +1,10 @@
 # Maven build output
 target/
 
+# Demo output
+registrations.csv
+dependency-reduced-pom.xml
+
 # IDE files
 .idea/
 *.iml
