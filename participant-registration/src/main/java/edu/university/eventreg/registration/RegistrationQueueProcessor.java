@@ -79,8 +79,9 @@ public final class RegistrationQueueProcessor implements AutoCloseable {
                 if (job == POISON_PILL) {
                     return;
                 }
-                job.result().complete(process(job.request()));
-                processed.incrementAndGet();
+                RegistrationResult result = process(job.request());
+                processed.incrementAndGet();   // count BEFORE completing, so anyone woken by the
+                job.result().complete(result); // future already sees the updated count
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
