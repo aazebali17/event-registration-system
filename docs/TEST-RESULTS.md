@@ -49,14 +49,13 @@ HTML report after a build: `registration-app/target/site/jacoco-aggregate/index.
 |---|---|---|
 | `SessionConcurrencyTest` (local) | Plain `int` seat counter over-booked under concurrency (11 seats taken out of 10) | Replaced with a `Semaphore` (commit `5a63233`) |
 | `RegistrationQueueProcessorTest` (GitHub Actions only) | Consumer completed the future before updating its processed counter, so callers could see 999 instead of 1000 | Update the counter before completing the future (commit `623901e`) |
-| SonarCloud rule `java:S8786` | Email regex could backtrack catastrophically (a crafted email took over 500 ms; ReDoS risk) and accepted `uni..edu` | Linear regex plus a 254-character limit, with new tests (branch `feature/code-quality`) |
+| SonarCloud rule `java:S8786` (on `main`) | Email regex could backtrack catastrophically (a crafted email took over 500 ms; ReDoS risk) and accepted `uni..edu` | Domain labels without dots, plus a 254-character limit, with new tests |
+| SonarCloud rule `java:S5998` (on PR #2, flagging the first fix) | The repeated regex group `(?:\.[^@\s.]+)+` is matched recursively and can overflow the stack (the new test hit a `StackOverflowError`) | Regex with no repeated group, plus plain string checks for empty labels |
 
 ## Static analysis (SonarCloud)
 
-| Metric | Before fix | After fix |
-|---|---:|---:|
-| Bugs | 0 | 0 |
-| Vulnerabilities | 0 | 0 |
-| Code smells | 1 (`java:S8786`, Major) | 0 |
-| Duplicated lines | 0.0% | 0.0% |
-| Quality Gate (pull request) | Passed | Passed |
+| Analysis | Bugs | Vulnerabilities | Code smells | Duplication | Quality Gate |
+|---|---:|---:|---:|---:|---|
+| `main` before PR #2 | 0 | 0 | 1 (`java:S8786`) | 0.0% | – |
+| PR #2 after first fix | 1 new (`java:S5998`) | 0 | 0 | 0.0% | **Failed** (reliability) |
+| PR #2 after second fix | 0 | 0 | 0 | 0.0% | **Passed** |
